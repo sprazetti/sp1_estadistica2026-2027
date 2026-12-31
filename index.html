@@ -99,6 +99,63 @@
             filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
         }
 
+        /* Efecto Flipbook 3D responsive en hover / focus */
+        .flip-scene {
+            perspective: 1100px;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            min-height: 220px;
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .flip-scene:hover .flip-inner,
+        .flip-scene:focus-visible .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+
+        .flip-front {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.95rem 1rem;
+            text-align: left;
+            background:
+                radial-gradient(rgba(195, 163, 126, 0.16) 1px, transparent 0),
+                linear-gradient(160deg, #fbf8f1 0%, #f1e8d6 100%);
+            background-size: 16px 16px, 100% 100%;
+            color: #2c2825;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+        }
+
+        .flip-signature {
+            font-family: "Playfair Display", Georgia, serif;
+            font-style: italic;
+            font-weight: 500;
+            color: #8b2635;
+        }
+
         .gift-lid {
             transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
             transform-origin: left bottom;
@@ -371,7 +428,7 @@
                 <textarea 
                     id="rawCsvInput" 
                     rows="6" 
-                    placeholder='{"updatedAt":"2026-12-30T20:00:00Z","students":[{"id":"gift-1","studentName":"Sofía Mendoza","evaluations":[{"label":"Eval 1","raw":18,"score":18}],"average":18,"observation":"Aprobada"}]}'
+                    placeholder='{"updatedAt":"2026-12-30T20:00:00Z","students":[{"id":"gift-1","studentName":"Sofía Mendoza","evaluations":[{"label":"Portafolio 1","raw":20,"score":20},{"label":"Asistencia 1","raw":17,"score":17},{"label":"Quizz 1","raw":19,"score":19}],"average":18.67,"observation":"Aprobada"}]}'
                     class="mt-2 w-full rounded-xl border border-white/15 bg-black/30 p-3 font-mono text-xs text-cream placeholder-cream/30 outline-none transition focus:border-gold/60"
                 ></textarea>
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -490,6 +547,8 @@
         // Datos de demostración precargados (formato Apps Script doGet)
         // ============================================================
         const STORAGE_URL_KEY = 'caja_regalos_apps_script_url_v1';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxY-w_wy4rWXx8v_vawW6uCB3mGao97VRRtipwYionI92MYBoyC5ToXBt4VZ321dm66VA/exec';
+        const FALLBACK_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/14QrOqZwbo0z5jKvkEUJ7X3GOXPlIfCL2WoQaQJVenUc/export?format=csv';
 
         const DEMO_PAYLOAD = {
             updatedAt: new Date().toISOString(),
@@ -498,35 +557,45 @@
                     id: 'gift-1',
                     studentName: 'Sofía Mendoza',
                     evaluations: [
-                        { label: 'Eval 1', raw: 18, score: 18 },
-                        { label: 'Eval 2', raw: 17, score: 17 },
-                        { label: 'Eval 3', raw: 19, score: 19 }
+                        { label: 'Portafolio 1', raw: 20, score: 20 },
+                        { label: 'Asistencia 1', raw: 17, score: 17 },
+                        { label: 'Quizz 1', raw: 19, score: 19 }
                     ],
-                    average: 18,
+                    average: 19.4,
                     observation: 'Aprobada'
                 },
                 {
                     id: 'gift-2',
                     studentName: 'Lucas Pérez',
                     evaluations: [
-                        { label: 'Eval 1', raw: 14, score: 14 },
-                        { label: 'Eval 2', raw: 15, score: 15 },
-                        { label: 'Eval 3', raw: 'N/P', score: null }
+                        { label: 'Portafolio 1', raw: 14, score: 14 },
+                        { label: 'Asistencia 1', raw: 15, score: 15 },
+                        { label: 'Quizz 1', raw: 16, score: 16 }
                     ],
-                    average: 14.5,
+                    average: 14.7,
                     observation: 'Sobresaliente'
                 },
                 {
                     id: 'gift-3',
                     studentName: 'Valentina Rojas',
                     evaluations: [
-                        { label: 'Eval 1', raw: 19, score: 19 },
-                        { label: 'Eval 2', raw: 20, score: 20 },
-                        { label: 'Eval 3', raw: 18, score: 18 },
-                        { label: 'Eval 4', raw: 19, score: 19 }
+                        { label: 'Portafolio 1', raw: 19, score: 19 },
+                        { label: 'Asistencia 1', raw: 20, score: 20 },
+                        { label: 'Quizz 1', raw: 18, score: 18 }
                     ],
-                    average: 19,
+                    average: 18.8,
                     observation: 'Mención especial'
+                },
+                {
+                    id: 'gift-4',
+                    studentName: 'Maria juana',
+                    evaluations: [
+                        { label: 'Portafolio 1', raw: 'N/P', score: null },
+                        { label: 'Asistencia 1', raw: 'N/P', score: null },
+                        { label: 'Quizz 1', raw: 'N/P', score: null }
+                    ],
+                    average: null,
+                    observation: ''
                 }
             ]
         };
@@ -621,6 +690,42 @@
         // ============================================================
         // Normalización de JSON (Apps Script doGet) y CSV fallback
         // ============================================================
+        function calculateWeightedAverage(evaluations) {
+            let weightedSum = 0;
+            let totalWeight = 0;
+
+            (evaluations || []).forEach(ev => {
+                if (typeof ev?.score !== 'number' || !Number.isFinite(ev.score)) return;
+                const label = String(ev.label || '').toLowerCase();
+                let weight = 0;
+
+                if (label.includes('portafolio')) {
+                    weight = 0.6;
+                } else if (label.includes('quizz') || label.includes('quiz')) {
+                    weight = 0.3;
+                } else if (label.includes('asistencia')) {
+                    weight = 0.1;
+                }
+
+                if (weight > 0) {
+                    weightedSum += ev.score * weight;
+                    totalWeight += weight;
+                }
+            });
+
+            if (totalWeight > 0) {
+                return Number((weightedSum / totalWeight).toFixed(2));
+            }
+
+            const numericScores = (evaluations || [])
+                .map(e => e.score)
+                .filter(n => typeof n === 'number' && Number.isFinite(n));
+
+            return numericScores.length
+                ? Number((numericScores.reduce((a, b) => a + b, 0) / numericScores.length).toFixed(2))
+                : null;
+        }
+
         function normalizeStudentsPayload(payload) {
             const rawList = Array.isArray(payload) ? payload : payload?.students;
             if (!Array.isArray(rawList)) {
@@ -646,13 +751,7 @@
                         : [];
 
                     const numericScores = evals.map(e => e.score).filter(n => typeof n === 'number' && Number.isFinite(n));
-                    const computedAvg = numericScores.length
-                        ? Number((numericScores.reduce((a, b) => a + b, 0) / numericScores.length).toFixed(2))
-                        : null;
-
-                    const avg = typeof item.average === 'number' && Number.isFinite(item.average)
-                        ? Number(item.average.toFixed(2))
-                        : computedAvg;
+                    const avg = calculateWeightedAverage(evals);
 
                     return {
                         id: String(item.id || `gift-${idx + 1}`),
@@ -743,9 +842,7 @@
                     });
                 }
                 const valid = evaluations.map(e => e.score).filter(n => n !== null);
-                const average = valid.length
-                    ? Number((valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2))
-                    : null;
+                const average = calculateWeightedAverage(evaluations);
 
                 return {
                     id: `gift-${idx + 1}`,
@@ -812,33 +909,79 @@
                 const theme = GIFT_THEMES[idx % GIFT_THEMES.length];
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'gift-card group flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-gold/70';
+                button.className = 'gift-card flip-scene group w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-gold/70';
                 button.setAttribute('aria-label', `Abrir regalo de ${student.studentName}`);
                 button.addEventListener('click', () => openLetterModal(student, true));
 
                 const obsTag = student.observation
                     ? `<span class="mt-1 inline-block rounded-full bg-berry/10 px-2 py-0.5 text-[10px] font-medium text-berry">${escapeHtml(student.observation)}</span>`
-                    : `<span class="mt-0.5 block text-[10px] font-medium uppercase tracking-wider text-berry">Clic para abrir</span>`;
+                    : `<span class="mt-0.5 block text-[10px] font-medium uppercase tracking-wider text-berry">Pasa el cursor o toca</span>`;
+
+                const previewEvals = (student.evaluations || []).slice(0, 4);
+                const evalRowsHtml = previewEvals.length
+                    ? previewEvals.map(ev => `
+                        <div class="flex items-center justify-between border-b border-[#dfd4bf] py-1 text-[11px]">
+                            <span class="truncate pr-2 text-[#4a4238]">${escapeHtml(ev.label)}</span>
+                            <span class="font-semibold text-[#1e2d25]">${escapeHtml(ev.raw)}</span>
+                        </div>
+                    `).join('')
+                    : `<p class="py-2 text-[11px] italic text-[#8a7d6b]">Sin evaluaciones registradas aún.</p>`;
+
+                const extraCount = (student.evaluations || []).length - previewEvals.length;
+                const extraNote = extraCount > 0
+                    ? `<p class="mt-1 text-[10px] italic text-[#6d6253]">+${extraCount} más al abrir la carta</p>`
+                    : '';
+
+                const avgHtml = (typeof student.average === 'number' && Number.isFinite(student.average))
+                    ? `<span class="rounded-full bg-[#1e2d25] px-2 py-0.5 text-[10px] font-semibold text-cream">Prom: ${student.average.toFixed(2)}</span>`
+                    : '';
 
                 button.innerHTML = `
-                    <svg viewBox="0 0 140 120" class="h-28 w-32 overflow-visible" aria-hidden="true">
-                        <ellipse cx="70" cy="110" rx="46" ry="7" fill="rgba(0,0,0,0.35)"/>
-                        <rect x="26" y="48" width="88" height="60" rx="5" fill="${theme.box}"/>
-                        <rect x="26" y="48" width="22" height="60" rx="5" fill="rgba(0,0,0,0.12)"/>
-                        <rect x="63" y="48" width="14" height="60" fill="${theme.ribbon}"/>
-                        <g class="gift-lid">
-                            <path d="M70 34 C54 14, 34 22, 48 34 Z" fill="${theme.ribbon}"/>
-                            <path d="M70 34 C86 14, 106 22, 92 34 Z" fill="${theme.ribbon}"/>
-                            <circle cx="70" cy="33" r="6" fill="${theme.ribbon}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>
-                            <rect x="20" y="34" width="100" height="17" rx="4" fill="${theme.lid}"/>
-                            <rect x="20" y="47" width="100" height="4" fill="rgba(0,0,0,0.15)"/>
-                            <rect x="63" y="34" width="14" height="17" fill="${theme.ribbon}"/>
-                        </g>
-                    </svg>
+                    <div class="flip-inner">
+                        <!-- Cara frontal: Regalo cerrado -->
+                        <div class="flip-face flip-front border border-white/10 bg-white/[0.03] backdrop-blur-sm">
+                            <svg viewBox="0 0 140 120" class="h-24 w-28 overflow-visible sm:h-28 sm:w-32" aria-hidden="true">
+                                <ellipse cx="70" cy="110" rx="46" ry="7" fill="rgba(0,0,0,0.35)"/>
+                                <rect x="26" y="48" width="88" height="60" rx="5" fill="${theme.box}"/>
+                                <rect x="26" y="48" width="22" height="60" rx="5" fill="rgba(0,0,0,0.12)"/>
+                                <rect x="63" y="48" width="14" height="60" fill="${theme.ribbon}"/>
+                                <g class="gift-lid">
+                                    <path d="M70 34 C54 14, 34 22, 48 34 Z" fill="${theme.ribbon}"/>
+                                    <path d="M70 34 C86 14, 106 22, 92 34 Z" fill="${theme.ribbon}"/>
+                                    <circle cx="70" cy="33" r="6" fill="${theme.ribbon}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>
+                                    <rect x="20" y="34" width="100" height="17" rx="4" fill="${theme.lid}"/>
+                                    <rect x="20" y="47" width="100" height="4" fill="rgba(0,0,0,0.15)"/>
+                                    <rect x="63" y="34" width="14" height="17" fill="${theme.ribbon}"/>
+                                </g>
+                            </svg>
 
-                    <div class="mt-3 w-full rounded-xl border border-gold/25 bg-[#fbf8f1] px-3 py-2 shadow-sm transition group-hover:border-gold">
-                        <p class="truncate font-serif text-sm font-semibold text-[#1e2d25]">${escapeHtml(student.studentName)}</p>
-                        ${obsTag}
+                            <div class="mt-2.5 w-full rounded-xl border border-gold/25 bg-[#fbf8f1] px-3 py-2 shadow-sm transition group-hover:border-gold">
+                                <p class="truncate font-serif text-sm font-semibold text-[#1e2d25]">${escapeHtml(student.studentName)}</p>
+                                ${obsTag}
+                            </div>
+                        </div>
+
+                        <!-- Cara trasera: Flipbook con notas y firma digital -->
+                        <div class="flip-face flip-back">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 border-b border-[#d6c7a9] pb-1.5">
+                                    <p class="truncate font-serif text-xs font-bold text-[#1e2d25]">${escapeHtml(student.studentName)}</p>
+                                    ${avgHtml}
+                                </div>
+                                <div class="mt-1.5">
+                                    ${evalRowsHtml}
+                                    ${extraNote}
+                                </div>
+                            </div>
+
+                            <div class="mt-2 border-t border-[#d6c7a9] pt-1.5 text-center">
+                                <p class="flip-signature text-sm leading-tight">«Feliz año nuevo»</p>
+                                <svg viewBox="0 0 120 14" class="mx-auto mt-0.5 h-3 w-24 text-gold" fill="none" aria-hidden="true">
+                                    <path d="M4 10 C28 2, 54 13, 82 5 C95 2, 108 6, 116 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                                </svg>
+                                <p class="text-[9px] uppercase tracking-widest text-[#6d6253]">Clic para abrir carta completa</p>
+                            </div>
+                        </div>
                     </div>
                 `;
 
@@ -854,15 +997,25 @@
             letterStudentName.textContent = student.studentName;
             letterGradesBody.innerHTML = '';
 
-            student.evaluations.forEach(item => {
-                const isMissing = String(item.raw).trim().toUpperCase() === 'N/P' || item.raw === '—';
+            if (Array.isArray(student.evaluations) && student.evaluations.length > 0) {
+                student.evaluations.forEach(item => {
+                    const isMissing = String(item.raw).trim().toUpperCase() === 'N/P' || item.raw === '—';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="py-2.5 pr-4 text-[#3b342b]">${escapeHtml(item.label)}</td>
+                        <td class="py-2.5 pl-4 text-right font-medium ${isMissing ? 'italic text-[#8a7d6b]' : 'text-[#1e2d25]'}">${escapeHtml(item.raw)}</td>
+                    `;
+                    letterGradesBody.appendChild(tr);
+                });
+            } else {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="py-2.5 pr-4 text-[#3b342b]">${escapeHtml(item.label)}</td>
-                    <td class="py-2.5 pl-4 text-right font-medium ${isMissing ? 'italic text-[#8a7d6b]' : 'text-[#1e2d25]'}">${escapeHtml(item.raw)}</td>
+                    <td colspan="2" class="py-4 text-center italic text-[#8a7d6b]">
+                        No se recibieron calificaciones para este estudiante. Actualiza tu Apps Script para incluir todas las columnas (Portafolio 1, Asistencia 1, Quizz 1, etc.).
+                    </td>
                 `;
                 letterGradesBody.appendChild(tr);
-            });
+            }
 
             if (typeof student.average === 'number' && Number.isFinite(student.average)) {
                 letterAverageValue.textContent = student.average.toFixed(2);
@@ -950,36 +1103,53 @@
             loadUrlBtn.textContent = 'Sincronizando...';
 
             try {
-                const response = await fetch(trimmed, { cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const bodyText = await response.text();
+                let bodyText = '';
+                let looksLikeJson = false;
+                let normalized = null;
 
-                let normalized;
-                const looksLikeJson = bodyText.trim().startsWith('{') || bodyText.trim().startsWith('[');
-                if (looksLikeJson) {
-                    const parsedJson = JSON.parse(bodyText);
-                    normalized = normalizeStudentsPayload(parsedJson);
-                } else {
-                    // Fallback automático a CSV publicado de Google Sheets
-                    normalized = parseDelimitedData(bodyText);
-                    if (!normalized.students.length) {
-                        throw new Error('CSV vacío o sin filas válidas.');
+                try {
+                    const response = await fetch(trimmed, { cache: 'no-store' });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    bodyText = await response.text();
+                    looksLikeJson = bodyText.trim().startsWith('{') || bodyText.trim().startsWith('[');
+
+                    if (looksLikeJson) {
+                        const parsedJson = JSON.parse(bodyText);
+                        normalized = normalizeStudentsPayload(parsedJson);
+                    } else {
+                        normalized = parseDelimitedData(bodyText);
+                    }
+                } catch (primaryErr) {
+                    // Fallback automático al CSV directo del Google Sheets
+                    if (trimmed === DEFAULT_APPS_SCRIPT_URL && FALLBACK_SHEET_CSV_URL) {
+                        const csvRes = await fetch(FALLBACK_SHEET_CSV_URL, { cache: 'no-store' });
+                        if (!csvRes.ok) throw primaryErr;
+                        const csvText = await csvRes.text();
+                        normalized = parseDelimitedData(csvText);
+                        looksLikeJson = false;
+                    } else {
+                        throw primaryErr;
                     }
                 }
 
+                if (!normalized || !normalized.students.length) {
+                    throw new Error('La respuesta no es JSON válido ni un CSV con filas. Revisa que el Web App esté publicado con acceso "Cualquier usuario".');
+                }
+
                 localStorage.setItem(STORAGE_URL_KEY, trimmed);
-                applyNormalizedData(normalized, looksLikeJson ? 'Conectado a Apps Script' : 'Fallback CSV activo');
+                applyNormalizedData(normalized, looksLikeJson ? 'Conectado a Apps Script' : 'Conectado a Google Sheets (CSV)');
 
                 if (!silent) {
                     configModal.classList.add('hidden');
                     configModal.classList.remove('flex');
                 }
             } catch (error) {
-                const msg = 'No se pudo sincronizar la URL (verifica permisos "Cualquier usuario" en el Web App o publicación CSV).';
+                const detail = error && error.message ? ` (${error.message})` : '';
+                const msg = `No se pudo sincronizar la URL${detail}. Verifica permisos "Cualquier usuario" en el Web App o prueba pegando el JSON crudo.`;
                 if (!silent) {
                     showConfigMessage(msg, 'error');
                 } else {
-                    datasetStatus.textContent = 'Error de sincronización · Mostrando respaldo';
+                    datasetStatus.textContent = `Error de sincronización${detail} · Mostrando respaldo`;
                 }
             } finally {
                 loadUrlBtn.disabled = false;
@@ -1091,8 +1261,10 @@
             setSnowEnabled(true);
             applyNormalizedData(DEMO_PAYLOAD, 'Modo demostración');
 
-            const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+            // Prioriza DEFAULT_APPS_SCRIPT_URL para evitar que quede una URL vieja en localStorage
+            const savedUrl = DEFAULT_APPS_SCRIPT_URL || localStorage.getItem(STORAGE_URL_KEY);
             if (savedUrl) {
+                localStorage.setItem(STORAGE_URL_KEY, savedUrl);
                 sheetUrlInput.value = savedUrl;
                 syncFromUrl(savedUrl, true);
             }

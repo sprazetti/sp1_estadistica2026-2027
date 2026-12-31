@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caja de Regalos bajo el Árbol</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (serif elegante) e Inter (sans-serif limpia) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        night: '#0e1713',
+                        pine: '#1b3b2b',
+                        berry: '#8b2635',
+                        gold: '#d4af37',
+                        cream: '#fbf8f1',
+                        kraft: '#c3a37e',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo nocturno cálido y sutil */
+        body {
+            background: radial-gradient(circle at 50% 0%, #1d352a 0%, #0f1c16 45%, #09100d 100%);
+            min-height: 100vh;
+            color: #f3efe6;
+            overflow-x: hidden;
+        }
+
+        /* Animación ligera de nieve */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 250, 240, 0.55);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(105vh) translateX(25px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Luces cálidas del árbol */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.45; transform: scale(0.85); filter: drop-shadow(0 0 3px #ffd97d); }
+            50% { opacity: 1; transform: scale(1.25); filter: drop-shadow(0 0 9px #ffeaad); }
+        }
+
+        .tree-light {
+            animation: twinkle 2.8s ease-in-out infinite;
+        }
+
+        @keyframes starGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.7)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 18px rgba(255, 223, 128, 0.95)); transform: scale(1.06); }
+        }
+
+        .tree-star {
+            transform-origin: center;
+            animation: starGlow 3.2s ease-in-out infinite;
+        }
+
+        /* Cajas de regalo interactivas */
+        .gift-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-6px);
+            filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+        }
+
+        .gift-lid {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: left bottom;
+        }
+
+        .gift-card:hover .gift-lid {
+            transform: translateY(-7px) rotate(-6deg);
+        }
+
+        /* Animación de la carta emergiendo al abrir el modal */
+        @keyframes letterRise {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(0.94);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-letter {
+            animation: letterRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Textura sutil de papel pergamino/crema para la boleta */
+        .paper-texture {
+            background-color: #fbf8f1;
+            background-image: 
+                radial-gradient(rgba(195, 163, 126, 0.14) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(244,236,218,0.4) 100%);
+            background-size: 20px 20px, 100% 100%;
+        }
+
+        /* Estilos de tabla minimalista tipo APA */
+        .apa-table {
+            border-top: 2px solid #2c2825;
+            border-bottom: 2px solid #2c2825;
+            border-collapse: collapse;
+        }
+        .apa-table thead th {
+            border-bottom: 1px solid #2c2825;
+        }
+        .apa-table tbody tr:last-child td {
+            border-bottom: 1px solid #d6ccba;
+        }
+
+        /* Reglas para impresión limpia de la boleta individual */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #letterModal, #letterPrintArea, #letterPrintArea * {
+                visibility: visible;
+            }
+            #letterModal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #letterPrintArea {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <!-- Contenedor de nieve animada -->
+    <div id="snow-container" class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true"></div>
+
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b1310]/85 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="flex items-center gap-3">
+                <!-- Título / Identidad -->
+                <div>
+                    <h1 class="font-serif text-lg font-semibold tracking-wide text-cream sm:text-xl">
+                        Caja de Regalos bajo el Árbol
+                    </h1>
+                    <p class="text-xs text-cream/60" id="dataset-status">
+                        Modo demostración · Haz clic en un regalo
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles: Buscador, filtro y botón de conexión -->
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <div class="relative w-full sm:w-52">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Buscar nombre o apellido..."
+                        class="w-full rounded-full border border-white/15 bg-white/5 py-2 pl-9 pr-4 text-sm text-cream placeholder-cream/40 outline-none transition focus:border-gold/60 focus:bg-white/10"
+                    >
+                </div>
+                <select
+                    id="observationFilter"
+                    aria-label="Filtrar por observación"
+                    class="rounded-full border border-white/15 bg-[#12201a] px-3.5 py-2 text-sm text-cream outline-none transition focus:border-gold/60"
+                >
+                    <option value="">Todas las observaciones</option>
+                </select>
+                <button
+                    id="toggleSnowBtn"
+                    type="button"
+                    aria-pressed="true"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-cream/85 transition hover:bg-white/10"
+                >
+                    <span>❄ Nieve: ON</span>
+                </button>
+                <button 
+                    id="openConfigBtn"
+                    class="inline-flex items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-medium text-gold transition hover:bg-gold/20 active:scale-95"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7zm0 5h16M10 4v16"/>
+                    </svg>
+                    <span>Fuente de datos</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Escena principal -->
+    <main class="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 pb-20 pt-8 sm:px-6">
+        
+        <!-- Árbol de Navidad estilizado -->
+        <div class="relative flex flex-col items-center justify-center">
+            <svg viewBox="0 0 320 275" class="h-auto w-60 sm:w-72 md:w-80 drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)]" aria-label="Árbol de Navidad iluminado">
+                <!-- Resplandor detrás de la estrella -->
+                <circle cx="160" cy="30" r="24" fill="rgba(212,175,55,0.16)" />
+                
+                <!-- Estrella superior -->
+                <path class="tree-star" d="M160 10 L165.5 23.5 L180 24.5 L169 34 L172.5 48.5 L160 40.5 L147.5 48.5 L151 34 L140 24.5 L154.5 23.5 Z" fill="#f0cb5b" stroke="#fff3c4" stroke-width="1" />
+
+                <!-- Tronco -->
+                <rect x="144" y="232" width="32" height="36" rx="4" fill="#4a3222" />
+                <rect x="144" y="232" width="10" height="36" rx="3" fill="#3b2619" opacity="0.5" />
+
+                <!-- Capas del árbol -->
+                <!-- Capa inferior -->
+                <path d="M160 112 L42 236 L278 236 Z" fill="#173828" />
+                <path d="M160 112 L42 236 L160 236 Z" fill="#132e21" opacity="0.65" />
+                
+                <!-- Capa media -->
+                <path d="M160 72 L68 182 L252 182 Z" fill="#1c4532" />
+                <path d="M160 72 L68 182 L160 182 Z" fill="#173a29" opacity="0.6" />
+                
+                <!-- Capa superior -->
+                <path d="M160 36 L98 122 L222 122 Z" fill="#23543d" />
+                <path d="M160 36 L98 122 L160 122 Z" fill="#1d4734" opacity="0.55" />
+
+                <!-- Guirnaldas sutiles doradas -->
+                <path d="M118 106 Q160 126 202 106" fill="none" stroke="rgba(212,175,55,0.4)" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M88 164 Q160 192 232 164" fill="none" stroke="rgba(212,175,55,0.38)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M62 218 Q160 248 258 218" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="2.2" stroke-linecap="round"/>
+
+                <!-- Luces cálidas -->
+                <circle class="tree-light" style="animation-delay: 0.2s" cx="145" cy="78" r="3.5" fill="#ffe699"/>
+                <circle class="tree-light" style="animation-delay: 1.1s" cx="178" cy="96" r="3" fill="#ffd97d"/>
+                <circle class="tree-light" style="animation-delay: 0.6s" cx="122" cy="112" r="3.2" fill="#ffe699"/>
+                <circle class="tree-light" style="animation-delay: 1.7s" cx="195" cy="142" r="3.6" fill="#ffcf70"/>
+                <circle class="tree-light" style="animation-delay: 0.4s" cx="152" cy="140" r="3.2" fill="#fff0b8"/>
+                <circle class="tree-light" style="animation-delay: 2.1s" cx="110" cy="166" r="3.5" fill="#ffe699"/>
+                <circle class="tree-light" style="animation-delay: 0.9s" cx="220" cy="172" r="3.2" fill="#ffd97d"/>
+                <circle class="tree-light" style="animation-delay: 1.5s" cx="164" cy="196" r="4" fill="#fff0b8"/>
+                <circle class="tree-light" style="animation-delay: 0.1s" cx="95" cy="212" r="3.5" fill="#ffcf70"/>
+                <circle class="tree-light" style="animation-delay: 1.8s" cx="236" cy="218" r="3.8" fill="#ffe699"/>
+                <circle class="tree-light" style="animation-delay: 1.2s" cx="132" cy="222" r="3.2" fill="#ffd97d"/>
+                <circle class="tree-light" style="animation-delay: 0.5s" cx="198" cy="224" r="3.4" fill="#fff0b8"/>
+
+                <!-- Pequeñas esferas rojas y doradas -->
+                <circle cx="172" cy="70" r="4" fill="#9c2b3b"/>
+                <circle cx="134" cy="130" r="4.5" fill="#d4af37"/>
+                <circle cx="188" cy="166" r="4.8" fill="#9c2b3b"/>
+                <circle cx="118" cy="196" r="5" fill="#d4af37"/>
+                <circle cx="212" cy="200" r="5" fill="#9c2b3b"/>
+            </svg>
+            <!-- Sombra / base cálida debajo del árbol -->
+            <div class="-mt-4 h-7 w-72 rounded-[100%] bg-gradient-to-b from-black/60 via-black/30 to-transparent blur-sm sm:w-96"></div>
+        </div>
+
+        <!-- Encabezado de la zona de regalos -->
+        <div class="mt-2 mb-6 flex flex-col items-center gap-1.5 text-center">
+            <p class="font-serif italic text-gold/90 text-sm sm:text-base" id="giftsCountText">
+                Cargando regalos bajo el árbol...
+            </p>
+            <p class="text-xs text-cream/55" id="syncMetaText">
+                Última sincronización: pendiente
+            </p>
+        </div>
+
+        <!-- Cuadrícula de regalos aglomerados bajo el árbol -->
+        <section id="giftsGrid" class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <!-- Las cajas de regalo se generan dinámicamente aquí -->
+        </section>
+
+        <!-- Mensaje vacío cuando el buscador no encuentra resultados -->
+        <div id="emptyState" class="hidden py-16 text-center">
+            <p class="font-serif text-xl text-cream/80">No se encontró ningún regalo para esa búsqueda.</p>
+            <p class="mt-2 text-sm text-cream/50">Verifica el nombre o apellido e intenta nuevamente.</p>
+    <!-- Modal 1: Configuración de Google Apps Script / Sheets -->
+    <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-gold/25 bg-[#12201a] p-6 shadow-2xl sm:p-8">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h2 class="font-serif text-2xl font-semibold text-cream">Conectar fuente de datos</h2>
+                    <p class="mt-1 text-sm text-cream/60">
+                        Sincroniza con tu endpoint JSON de Google Apps Script (<code class="text-gold/90">doGet</code>) o CSV de respaldo.
+                    </p>
+                </div>
+                <button id="closeConfigBtn" class="rounded-full p-2 text-cream/60 transition hover:bg-white/10 hover:text-cream" aria-label="Cerrar">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Notificación interna del modal -->
+            <div id="configMessage" class="mt-4 hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+            <!-- Opción 1: URL Apps Script (/exec) o CSV fallback -->
+            <div class="mt-6">
+                <label for="sheetUrlInput" class="block text-sm font-medium text-gold/90">
+                    URL de Google Apps Script Web App (/exec) o CSV publicado
+                </label>
+                <p class="mt-1 text-xs text-cream/55">
+                    Si pegas una URL <code class="text-cream/80">/exec</code> se leerá como JSON (<code class="text-cream/80">{ updatedAt, students }</code>). Si detecta CSV, aplicará el fallback automático.
+                </p>
+                <div class="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                    <input 
+                        type="url" 
+                        id="sheetUrlInput" 
+                        placeholder="https://script.google.com/macros/s/.../exec"
+                        class="flex-1 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-cream placeholder-cream/35 outline-none transition focus:border-gold/60"
+                    >
+                    <button 
+                        id="loadUrlBtn"
+                        class="rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-[#111c16] transition hover:bg-[#e5c152] active:scale-95"
+                    >
+                        Sincronizar ahora
+                    </button>
+                </div>
+            </div>
+
+            <div class="my-6 flex items-center gap-3 text-xs text-cream/35">
+                <div class="h-px flex-1 bg-white/10"></div>
+                <span>o prueba con JSON crudo / CSV</span>
+                <div class="h-px flex-1 bg-white/10"></div>
+            </div>
+
+            <!-- Opción 2: JSON crudo o CSV -->
+            <div>
+                <label for="rawCsvInput" class="block text-sm font-medium text-gold/90">
+                    JSON de respuesta (doGet) o datos CSV / TSV
+                </label>
+                <textarea 
+                    id="rawCsvInput" 
+                    rows="6" 
+                    placeholder='{"updatedAt":"2026-12-30T20:00:00Z","students":[{"id":"gift-1","studentName":"Sofía Mendoza","evaluations":[{"label":"Eval 1","raw":18,"score":18}],"average":18,"observation":"Aprobada"}]}'
+                    class="mt-2 w-full rounded-xl border border-white/15 bg-black/30 p-3 font-mono text-xs text-cream placeholder-cream/30 outline-none transition focus:border-gold/60"
+                ></textarea>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <button 
+                        id="loadDemoBtn"
+                        class="rounded-xl border border-white/20 px-4 py-2 text-xs font-medium text-cream/85 transition hover:bg-white/10"
+                    >
+                        Modo demostración
+                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button 
+                            id="loadJsonBtn"
+                            class="rounded-xl bg-gold/90 px-4 py-2 text-xs font-semibold text-[#111c16] transition hover:bg-gold active:scale-95"
+                        >
+                            Probar JSON crudo
+                        </button>
+                        <button 
+                            id="loadRawBtn"
+                            class="rounded-xl bg-berry px-4 py-2 text-xs font-semibold text-cream transition hover:bg-[#a32e3f] active:scale-95"
+                        >
+                            Procesar CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Carta / Boleta Navideña que emerge del regalo -->
+    <div id="letterModal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
+        <div id="letterPrintArea" class="animate-letter paper-texture relative my-auto w-full max-w-2xl rounded-2xl border border-[#d6c7a9] p-6 text-[#2c2825] shadow-[0_30px_70px_rgba(0,0,0,0.65)] sm:p-10">
+            
+            <!-- Botón cerrar (oculto al imprimir) -->
+            <button id="closeLetterBtn" class="no-print absolute right-4 top-4 rounded-full p-2 text-[#5c5346] transition hover:bg-[#2c2825]/10 hover:text-[#2c2825]" aria-label="Cerrar carta">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Encabezado de la carta -->
+            <div class="border-b border-[#dfd4bf] pb-5 text-center">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-berry">
+                    Informe Académico Navideño
+                </p>
+                <h2 id="letterStudentName" class="mt-2 font-serif text-3xl font-bold text-[#1e2d25] sm:text-4xl">
+                    Nombre del Estudiante
+                </h2>
+                <p class="mt-1 font-serif text-sm italic text-[#6d6253]">
+                    Entregado bajo el árbol de Navidad · Año Académico
+                </p>
+            </div>
+
+            <!-- Tabla minimalista estilo APA -->
+            <div class="mt-6">
+                <p class="mb-2 text-xs font-semibold text-[#2c2825]">Tabla 1</p>
+                <p class="mb-3 font-serif text-sm italic text-[#4a4238]">Detalle de calificaciones por evaluación</p>
+                <div class="overflow-x-auto">
+                    <table class="apa-table w-full text-left text-sm">
+                        <thead>
+                            <tr>
+                                <th class="py-2.5 pr-4 font-semibold text-[#2c2825]">Evaluación / Asignatura</th>
+                                <th class="py-2.5 pl-4 text-right font-semibold text-[#2c2825]">Calificación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="letterGradesBody">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                        <tfoot id="letterAverageFooter" class="hidden">
+                            <tr>
+                                <td class="py-3 pr-4 font-serif text-base font-bold text-[#1e2d25]">Promedio Final</td>
+                                <td id="letterAverageValue" class="py-3 pl-4 text-right font-serif text-lg font-bold text-berry">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mensaje navideño dinámico -->
+            <div class="mt-6 rounded-xl border border-[#e3d7c1] bg-white/60 p-4 text-center">
+                <p id="letterObservationBadge" class="mb-1.5 hidden text-[11px] font-semibold uppercase tracking-widest text-berry"></p>
+                <p id="letterMessage" class="font-serif text-sm leading-relaxed italic text-[#3f382f] sm:text-base">
+                    Mensaje navideño...
+                </p>
+            </div>
+
+            <!-- Pie de la carta y acciones -->
+            <div class="mt-7 flex flex-col items-center justify-between gap-4 border-t border-[#dfd4bf] pt-5 sm:flex-row">
+                <div class="flex items-center gap-2 text-xs text-[#6d6253]">
+                    <span class="inline-block h-2.5 w-2.5 rounded-full bg-gold"></span>
+                    <span>Sello oficial de entrega de notas</span>
+                </div>
+                <div class="no-print flex flex-wrap items-center gap-2.5">
+                    <button
+                        id="copyLinkBtn"
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-full border border-[#1e2d25]/30 bg-white/75 px-4 py-2 text-xs font-medium text-[#1e2d25] transition hover:bg-white active:scale-95"
+                    >
+                        <span id="copyLinkText">Copiar enlace</span>
+                    </button>
+                    <button 
+                        onclick="window.print()"
+                        class="inline-flex items-center gap-2 rounded-full bg-[#1e2d25] px-5 py-2 text-xs font-medium text-cream transition hover:bg-[#2a4034] active:scale-95"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+                        </svg>
+                        <span>Imprimir boleta</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // Datos de demostración precargados (formato Apps Script doGet)
+        // ============================================================
+        const STORAGE_URL_KEY = 'caja_regalos_apps_script_url_v1';
+
+        const DEMO_PAYLOAD = {
+            updatedAt: new Date().toISOString(),
+            students: [
+                {
+                    id: 'gift-1',
+                    studentName: 'Sofía Mendoza',
+                    evaluations: [
+                        { label: 'Eval 1', raw: 18, score: 18 },
+                        { label: 'Eval 2', raw: 17, score: 17 },
+                        { label: 'Eval 3', raw: 19, score: 19 }
+                    ],
+                    average: 18,
+                    observation: 'Aprobada'
+                },
+                {
+                    id: 'gift-2',
+                    studentName: 'Lucas Pérez',
+                    evaluations: [
+                        { label: 'Eval 1', raw: 14, score: 14 },
+                        { label: 'Eval 2', raw: 15, score: 15 },
+                        { label: 'Eval 3', raw: 'N/P', score: null }
+                    ],
+                    average: 14.5,
+                    observation: 'Sobresaliente'
+                },
+                {
+                    id: 'gift-3',
+                    studentName: 'Valentina Rojas',
+                    evaluations: [
+                        { label: 'Eval 1', raw: 19, score: 19 },
+                        { label: 'Eval 2', raw: 20, score: 20 },
+                        { label: 'Eval 3', raw: 18, score: 18 },
+                        { label: 'Eval 4', raw: 19, score: 19 }
+                    ],
+                    average: 19,
+                    observation: 'Mención especial'
+                }
+            ]
+        };
+
+        // Paleta festiva elegante para los regalos
+        const GIFT_THEMES = [
+            { box: '#8b2635', lid: '#a32e3f', ribbon: '#d4af37', tag: '#fbf8f1', text: '#2c2825' }, // Rojo vino y dorado
+            { box: '#1b3b2b', lid: '#244e39', ribbon: '#e5c152', tag: '#fbf8f1', text: '#1b3b2b' }, // Verde pino y oro
+            { box: '#b38b2d', lid: '#c89e3c', ribbon: '#8b2635', tag: '#fbf8f1', text: '#6a1c28' }, // Dorado y rojo vino
+            { box: '#a9845f', lid: '#ba956f', ribbon: '#8b2635', tag: '#fbf8f1', text: '#3d2c1e' }, // Papel kraft y lazo rojo
+            { box: '#234237', lid: '#2e5547', ribbon: '#f3efe6', tag: '#fbf8f1', text: '#234237' }, // Verde abeto y crema
+            { box: '#6d1f2b', lid: '#822634', ribbon: '#f3efe6', tag: '#fbf8f1', text: '#4e151e' }, // Borgoña y crema
+        ];
+
+        // Estado de la aplicación
+        let students = [];
+        let lastUpdatedAt = null;
+        let activeStudent = null;
+        let snowEnabled = true;
+
+        // Referencias del DOM
+        const giftsGrid = document.getElementById('giftsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const giftsCountText = document.getElementById('giftsCountText');
+        const syncMetaText = document.getElementById('syncMetaText');
+        const datasetStatus = document.getElementById('dataset-status');
+        const searchInput = document.getElementById('searchInput');
+        const observationFilter = document.getElementById('observationFilter');
+        const toggleSnowBtn = document.getElementById('toggleSnowBtn');
+
+        const configModal = document.getElementById('configModal');
+        const openConfigBtn = document.getElementById('openConfigBtn');
+        const closeConfigBtn = document.getElementById('closeConfigBtn');
+        const sheetUrlInput = document.getElementById('sheetUrlInput');
+        const rawCsvInput = document.getElementById('rawCsvInput');
+        const loadUrlBtn = document.getElementById('loadUrlBtn');
+        const loadRawBtn = document.getElementById('loadRawBtn');
+        const loadJsonBtn = document.getElementById('loadJsonBtn');
+        const loadDemoBtn = document.getElementById('loadDemoBtn');
+        const configMessage = document.getElementById('configMessage');
+
+        const letterModal = document.getElementById('letterModal');
+        const closeLetterBtn = document.getElementById('closeLetterBtn');
+        const letterStudentName = document.getElementById('letterStudentName');
+        const letterGradesBody = document.getElementById('letterGradesBody');
+        const letterAverageFooter = document.getElementById('letterAverageFooter');
+        const letterAverageValue = document.getElementById('letterAverageValue');
+        const letterObservationBadge = document.getElementById('letterObservationBadge');
+        const letterMessage = document.getElementById('letterMessage');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const copyLinkText = document.getElementById('copyLinkText');
+
+        // ============================================================
+        // Generador de nieve sutil (opcional)
+        // ============================================================
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const snowflakeChars = ['•', '·', '❄', '•'];
+            const count = 34;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+                
+                const size = Math.random() * 10 + 7;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * -20;
+
+                flake.style.fontSize = `${size}px`;
+                flake.style.left = `${left}vw`;
+                flake.style.animationDuration = `${duration}s`;
+                flake.style.animationDelay = `${delay}s`;
+
+                container.appendChild(flake);
+            }
+        }
+
+        function setSnowEnabled(enabled) {
+            snowEnabled = enabled;
+            const container = document.getElementById('snow-container');
+            if (container) {
+                container.classList.toggle('hidden', !enabled);
+            }
+            toggleSnowBtn.setAttribute('aria-pressed', String(enabled));
+            toggleSnowBtn.innerHTML = enabled ? '<span>❄ Nieve: ON</span>' : '<span>❄ Nieve: OFF</span>';
+        }
+
+        // ============================================================
+        // Normalización de JSON (Apps Script doGet) y CSV fallback
+        // ============================================================
+        function normalizeStudentsPayload(payload) {
+            const rawList = Array.isArray(payload) ? payload : payload?.students;
+            if (!Array.isArray(rawList)) {
+                throw new Error('El JSON debe contener un arreglo "students".');
+            }
+
+            const normalized = rawList
+                .filter(item => item && String(item.studentName || item.name || '').trim() !== '')
+                .map((item, idx) => {
+                    const name = String(item.studentName || item.name).trim();
+                    const evals = Array.isArray(item.evaluations)
+                        ? item.evaluations.map((ev, eIdx) => {
+                            const raw = ev && ev.raw !== undefined && ev.raw !== '' ? ev.raw : 'N/P';
+                            const parsedNum = typeof ev?.score === 'number' && Number.isFinite(ev.score)
+                                ? ev.score
+                                : parseFloat(String(raw).replace(',', '.'));
+                            return {
+                                label: String(ev?.label || `Eval ${eIdx + 1}`),
+                                raw,
+                                score: Number.isFinite(parsedNum) ? parsedNum : null
+                            };
+                        })
+                        : [];
+
+                    const numericScores = evals.map(e => e.score).filter(n => typeof n === 'number' && Number.isFinite(n));
+                    const computedAvg = numericScores.length
+                        ? Number((numericScores.reduce((a, b) => a + b, 0) / numericScores.length).toFixed(2))
+                        : null;
+
+                    const avg = typeof item.average === 'number' && Number.isFinite(item.average)
+                        ? Number(item.average.toFixed(2))
+                        : computedAvg;
+
+                    return {
+                        id: String(item.id || `gift-${idx + 1}`),
+                        studentName: name,
+                        evaluations: evals,
+                        average: avg,
+                        observation: String(item.observation || '').trim()
+                    };
+                });
+
+            if (!normalized.length) {
+                throw new Error('No se encontraron estudiantes en la respuesta.');
+            }
+
+            return {
+                updatedAt: payload?.updatedAt || new Date().toISOString(),
+                students: normalized
+            };
+        }
+
+        function parseDelimitedData(rawText) {
+            const text = rawText.trim();
+            if (!text) return { updatedAt: new Date().toISOString(), students: [] };
+
+            const firstLine = text.split(/\r?\n/)[0];
+            let delimiter = ',';
+            if (firstLine.includes('\t')) {
+                delimiter = '\t';
+            } else if (!firstLine.includes(',') && firstLine.includes(';')) {
+                delimiter = ';';
+            }
+
+            const lines = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        currentField += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    currentRow.push(currentField.trim());
+                    currentField = '';
+                } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !inQuotes) {
+                    currentRow.push(currentField.trim());
+                    if (currentRow.some(cell => cell !== '')) {
+                        lines.push(currentRow);
+                    }
+                    currentRow = [];
+                    currentField = '';
+                    if (char === '\r') i++;
+                } else if (char !== '\r') {
+                    currentField += char;
+                }
+            }
+
+            currentRow.push(currentField.trim());
+            if (currentRow.some(cell => cell !== '')) {
+                lines.push(currentRow);
+            }
+
+            if (lines.length < 2) {
+                return { updatedAt: new Date().toISOString(), students: [] };
+            }
+
+            const parsedHeaders = lines[0].map(h => h.trim());
+            const obsIdx = parsedHeaders.findIndex(h => /observaci[oó]n|final|estado/i.test(h));
+
+            const mappedStudents = lines.slice(1).map((cells, idx) => {
+                const name = cells[0] || `Estudiante ${idx + 1}`;
+                const evaluations = [];
+                for (let c = 1; c < parsedHeaders.length; c++) {
+                    if (c === obsIdx) continue;
+                    const rawVal = cells[c] !== undefined && cells[c] !== '' ? cells[c] : 'N/P';
+                    const num = parseFloat(String(rawVal).replace(',', '.'));
+                    evaluations.push({
+                        label: parsedHeaders[c] || `Eval ${c}`,
+                        raw: rawVal,
+                        score: Number.isFinite(num) ? num : null
+                    });
+                }
+                const valid = evaluations.map(e => e.score).filter(n => n !== null);
+                const average = valid.length
+                    ? Number((valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2))
+                    : null;
+
+                return {
+                    id: `gift-${idx + 1}`,
+                    studentName: name,
+                    evaluations,
+                    average,
+                    observation: obsIdx !== -1 ? String(cells[obsIdx] || '').trim() : ''
+                };
+            });
+
+            return {
+                updatedAt: new Date().toISOString(),
+                students: mappedStudents
+            };
+        }
+
+        function formatSyncTimestamp(isoString) {
+            if (!isoString) return 'Última sincronización: pendiente';
+            const date = new Date(isoString);
+            if (Number.isNaN(date.getTime())) return `Última sincronización: ${isoString}`;
+            return `Última sincronización: ${date.toLocaleString('es-VE', { dateStyle: 'medium', timeStyle: 'short' })}`;
+        }
+
+        function rebuildObservationFilter() {
+            const previous = observationFilter.value;
+            const uniqueObs = [...new Set(students.map(s => s.observation).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            observationFilter.innerHTML = '<option value="">Todas las observaciones</option>';
+            uniqueObs.forEach(obs => {
+                const opt = document.createElement('option');
+                opt.value = obs;
+                opt.textContent = obs;
+                observationFilter.appendChild(opt);
+            });
+            if (uniqueObs.includes(previous)) {
+                observationFilter.value = previous;
+            }
+        }
+
+        // ============================================================
+        // Renderizado de cajas de regalo bajo el árbol
+        // ============================================================
+        function renderGifts() {
+            const query = searchInput.value.trim().toLowerCase();
+            const obsQuery = observationFilter.value;
+
+            const filtered = students.filter(s => {
+                const matchesName = s.studentName.toLowerCase().includes(query);
+                const matchesObs = !obsQuery || s.observation === obsQuery;
+                return matchesName && matchesObs;
+            });
+
+            giftsGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                giftsCountText.textContent = 'Sin coincidencias en la caja bajo el árbol';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            giftsCountText.textContent = `${filtered.length} ${filtered.length === 1 ? 'regalo esperando ser abierto' : 'regalos esperando ser abiertos'} bajo el árbol`;
+
+            filtered.forEach((student, idx) => {
+                const theme = GIFT_THEMES[idx % GIFT_THEMES.length];
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'gift-card group flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-gold/70';
+                button.setAttribute('aria-label', `Abrir regalo de ${student.studentName}`);
+                button.addEventListener('click', () => openLetterModal(student, true));
+
+                const obsTag = student.observation
+                    ? `<span class="mt-1 inline-block rounded-full bg-berry/10 px-2 py-0.5 text-[10px] font-medium text-berry">${escapeHtml(student.observation)}</span>`
+                    : `<span class="mt-0.5 block text-[10px] font-medium uppercase tracking-wider text-berry">Clic para abrir</span>`;
+
+                button.innerHTML = `
+                    <svg viewBox="0 0 140 120" class="h-28 w-32 overflow-visible" aria-hidden="true">
+                        <ellipse cx="70" cy="110" rx="46" ry="7" fill="rgba(0,0,0,0.35)"/>
+                        <rect x="26" y="48" width="88" height="60" rx="5" fill="${theme.box}"/>
+                        <rect x="26" y="48" width="22" height="60" rx="5" fill="rgba(0,0,0,0.12)"/>
+                        <rect x="63" y="48" width="14" height="60" fill="${theme.ribbon}"/>
+                        <g class="gift-lid">
+                            <path d="M70 34 C54 14, 34 22, 48 34 Z" fill="${theme.ribbon}"/>
+                            <path d="M70 34 C86 14, 106 22, 92 34 Z" fill="${theme.ribbon}"/>
+                            <circle cx="70" cy="33" r="6" fill="${theme.ribbon}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>
+                            <rect x="20" y="34" width="100" height="17" rx="4" fill="${theme.lid}"/>
+                            <rect x="20" y="47" width="100" height="4" fill="rgba(0,0,0,0.15)"/>
+                            <rect x="63" y="34" width="14" height="17" fill="${theme.ribbon}"/>
+                        </g>
+                    </svg>
+
+                    <div class="mt-3 w-full rounded-xl border border-gold/25 bg-[#fbf8f1] px-3 py-2 shadow-sm transition group-hover:border-gold">
+                        <p class="truncate font-serif text-sm font-semibold text-[#1e2d25]">${escapeHtml(student.studentName)}</p>
+                        ${obsTag}
+                    </div>
+                `;
+
+                giftsGrid.appendChild(button);
+            });
+        }
+
+        // ============================================================
+        // Abrir la boleta / carta navideña
+        // ============================================================
+        function openLetterModal(student, syncHash = false) {
+            activeStudent = student;
+            letterStudentName.textContent = student.studentName;
+            letterGradesBody.innerHTML = '';
+
+            student.evaluations.forEach(item => {
+                const isMissing = String(item.raw).trim().toUpperCase() === 'N/P' || item.raw === '—';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2.5 pr-4 text-[#3b342b]">${escapeHtml(item.label)}</td>
+                    <td class="py-2.5 pl-4 text-right font-medium ${isMissing ? 'italic text-[#8a7d6b]' : 'text-[#1e2d25]'}">${escapeHtml(item.raw)}</td>
+                `;
+                letterGradesBody.appendChild(tr);
+            });
+
+            if (typeof student.average === 'number' && Number.isFinite(student.average)) {
+                letterAverageValue.textContent = student.average.toFixed(2);
+                letterAverageFooter.classList.remove('hidden');
+
+                if (student.average >= 18 || (student.average >= 9 && student.average <= 10)) {
+                    letterMessage.textContent = '“¡Extraordinario desempeño! Tu constancia y dedicación brillan tanto como la estrella de este árbol. ¡Feliz Navidad y próspero año nuevo!”';
+                } else if (student.average >= 14 || (student.average >= 7.5 && student.average < 9)) {
+                    letterMessage.textContent = '“¡Excelente trabajo durante este período! Cada esfuerzo cuenta y este resultado refleja tu compromiso. ¡Que disfrutes unas cálidas y felices fiestas!”';
+                } else {
+                    letterMessage.textContent = '“Gracias por tu esfuerzo y por caminar este año académico. La Navidad es un gran momento para renovar energías: ¡confiamos en tu potencial para el próximo ciclo!”';
+                }
+            } else {
+                letterAverageFooter.classList.add('hidden');
+                letterMessage.textContent = '“Aquí tienes el resumen de tus evaluaciones bajo el árbol. Te deseamos unas fiestas llenas de paz, alegría y nuevos logros.”';
+            }
+
+            if (student.observation) {
+                letterObservationBadge.textContent = `Observación: ${student.observation}`;
+                letterObservationBadge.classList.remove('hidden');
+            } else {
+                letterObservationBadge.classList.add('hidden');
+            }
+
+            copyLinkText.textContent = 'Copiar enlace';
+            if (syncHash) {
+                history.replaceState(null, '', `#regalo=${encodeURIComponent(student.id)}`);
+            }
+
+            letterModal.classList.remove('hidden');
+            letterModal.classList.add('flex');
+        }
+
+        function closeLetterModal() {
+            activeStudent = null;
+            letterModal.classList.add('hidden');
+            letterModal.classList.remove('flex');
+            if (window.location.hash.startsWith('#regalo=')) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        }
+
+        // ============================================================
+        // Lógica del Modal de Fuente de Datos (Apps Script + CSV fallback)
+        // ============================================================
+        function showConfigMessage(msg, type = 'info') {
+            configMessage.textContent = msg;
+            configMessage.className = 'mt-4 rounded-xl border px-4 py-3 text-sm';
+            if (type === 'error') {
+                configMessage.classList.add('border-berry/60', 'bg-berry/15', 'text-red-200');
+            } else {
+                configMessage.classList.add('border-gold/50', 'bg-gold/10', 'text-gold');
+            }
+            configMessage.classList.remove('hidden');
+        }
+
+        function applyNormalizedData(normalized, statusLabel) {
+            students = normalized.students;
+            lastUpdatedAt = normalized.updatedAt;
+            datasetStatus.textContent = `${statusLabel} · ${students.length} regalos`;
+            syncMetaText.textContent = formatSyncTimestamp(lastUpdatedAt);
+            rebuildObservationFilter();
+            renderGifts();
+            openStudentFromHashIfPresent();
+        }
+
+        function openStudentFromHashIfPresent() {
+            const hash = window.location.hash || '';
+            if (!hash.startsWith('#regalo=')) return;
+            const targetId = decodeURIComponent(hash.replace('#regalo=', ''));
+            const match = students.find(s => s.id === targetId);
+            if (match) {
+                openLetterModal(match, false);
+            }
+        }
+
+        async function syncFromUrl(url, silent = false) {
+            const trimmed = String(url || '').trim();
+            if (!trimmed) {
+                if (!silent) showConfigMessage('Pega la URL de tu Google Apps Script (/exec) o CSV publicado.', 'error');
+                return;
+            }
+
+            loadUrlBtn.disabled = true;
+            loadUrlBtn.textContent = 'Sincronizando...';
+
+            try {
+                const response = await fetch(trimmed, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const bodyText = await response.text();
+
+                let normalized;
+                const looksLikeJson = bodyText.trim().startsWith('{') || bodyText.trim().startsWith('[');
+                if (looksLikeJson) {
+                    const parsedJson = JSON.parse(bodyText);
+                    normalized = normalizeStudentsPayload(parsedJson);
+                } else {
+                    // Fallback automático a CSV publicado de Google Sheets
+                    normalized = parseDelimitedData(bodyText);
+                    if (!normalized.students.length) {
+                        throw new Error('CSV vacío o sin filas válidas.');
+                    }
+                }
+
+                localStorage.setItem(STORAGE_URL_KEY, trimmed);
+                applyNormalizedData(normalized, looksLikeJson ? 'Conectado a Apps Script' : 'Fallback CSV activo');
+
+                if (!silent) {
+                    configModal.classList.add('hidden');
+                    configModal.classList.remove('flex');
+                }
+            } catch (error) {
+                const msg = 'No se pudo sincronizar la URL (verifica permisos "Cualquier usuario" en el Web App o publicación CSV).';
+                if (!silent) {
+                    showConfigMessage(msg, 'error');
+                } else {
+                    datasetStatus.textContent = 'Error de sincronización · Mostrando respaldo';
+                }
+            } finally {
+                loadUrlBtn.disabled = false;
+                loadUrlBtn.textContent = 'Sincronizar ahora';
+            }
+        }
+
+        openConfigBtn.addEventListener('click', () => {
+            configMessage.classList.add('hidden');
+            configModal.classList.remove('hidden');
+            configModal.classList.add('flex');
+        });
+
+        closeConfigBtn.addEventListener('click', () => {
+            configModal.classList.add('hidden');
+            configModal.classList.remove('flex');
+        });
+
+        loadUrlBtn.addEventListener('click', () => syncFromUrl(sheetUrlInput.value, false));
+
+        loadJsonBtn.addEventListener('click', () => {
+            const raw = rawCsvInput.value.trim();
+            if (!raw) {
+                showConfigMessage('Pega un JSON con el formato { updatedAt, students } para probar.', 'error');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                const normalized = normalizeStudentsPayload(parsed);
+                applyNormalizedData(normalized, 'JSON crudo cargado');
+                configModal.classList.add('hidden');
+                configModal.classList.remove('flex');
+            } catch (err) {
+                showConfigMessage(`JSON inválido: ${err.message}`, 'error');
+            }
+        });
+
+        loadRawBtn.addEventListener('click', () => {
+            const raw = rawCsvInput.value.trim();
+            if (!raw) {
+                showConfigMessage('Pega primero los datos CSV o TSV en el cuadro de texto.', 'error');
+                return;
+            }
+            const normalized = parseDelimitedData(raw);
+            if (!normalized.students.length) {
+                showConfigMessage('No se encontraron filas de estudiantes en el CSV.', 'error');
+                return;
+            }
+            applyNormalizedData(normalized, 'CSV manual cargado');
+            configModal.classList.add('hidden');
+            configModal.classList.remove('flex');
+        });
+
+        loadDemoBtn.addEventListener('click', () => {
+            const demoNow = { ...DEMO_PAYLOAD, updatedAt: new Date().toISOString() };
+            applyNormalizedData(demoNow, 'Modo demostración');
+            configModal.classList.add('hidden');
+            configModal.classList.remove('flex');
+        });
+
+        copyLinkBtn.addEventListener('click', () => {
+            if (!activeStudent) return;
+            const shareUrl = `${window.location.origin}${window.location.pathname}#regalo=${encodeURIComponent(activeStudent.id)}`;
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                copyLinkText.textContent = '¡Enlace copiado!';
+            } catch (e) {
+                copyLinkText.textContent = 'No disponible';
+            }
+        });
+
+        toggleSnowBtn.addEventListener('click', () => setSnowEnabled(!snowEnabled));
+        searchInput.addEventListener('input', renderGifts);
+        observationFilter.addEventListener('change', renderGifts);
+        closeLetterBtn.addEventListener('click', closeLetterModal);
+
+        letterModal.addEventListener('click', (e) => {
+            if (e.target === letterModal) closeLetterModal();
+        });
+        configModal.addEventListener('click', (e) => {
+            if (e.target === configModal) {
+                configModal.classList.add('hidden');
+                configModal.classList.remove('flex');
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLetterModal();
+                configModal.classList.add('hidden');
+                configModal.classList.remove('flex');
+            }
+        });
+
+        // Utilidad de seguridad XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // Inicialización
+        window.addEventListener('DOMContentLoaded', () => {
+            createSnowflakes();
+            setSnowEnabled(true);
+            applyNormalizedData(DEMO_PAYLOAD, 'Modo demostración');
+
+            const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+            if (savedUrl) {
+                sheetUrlInput.value = savedUrl;
+                syncFromUrl(savedUrl, true);
+            }
+        });
+    </script>
+</body>
+</html>
